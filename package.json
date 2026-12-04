@@ -81,7 +81,7 @@
     "postcss-url": "^10.1.4",
     "prettier": "^3.10.1",
     "rimraf": "^6.1.4",
-    "rollup": "^4.69.0",
+    "rollup": "^4.69.1",
     "rollup-plugin-copy": "^3.5.0",
     "rollup-plugin-dts": "^6.5.1",
     "rollup-plugin-postcss": "^4.0.2",
