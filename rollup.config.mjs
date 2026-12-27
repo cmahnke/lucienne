@@ -3,12 +3,12 @@ import { nodeResolve } from "@rollup/plugin-node-resolve";
 import commonjs from "@rollup/plugin-commonjs";
 import alias from "@rollup/plugin-alias";
 import json from "@rollup/plugin-json";
-import postcss from "rollup-plugin-postcss";
+import postcss from "postcss";
 import url from "postcss-url";
 import path from "path";
 import fs from "fs";
 import copy from "rollup-plugin-copy";
-import { NodePackageImporter } from "sass";
+import { NodePackageImporter, compileString } from "sass";
 import replace from "@rollup/plugin-replace";
 
 // External configs
@@ -33,6 +33,54 @@ const aliasConfig = {
   ]
 };
 
+// Compiles .scss with the modern Sass API (rollup-plugin-postcss relies on the
+// legacy API removed in Dart Sass 2), then runs PostCSS, and emits the CSS as an
+// extracted asset (+ sourcemap). Pure .scss entries become the CSS asset directly;
+// .scss imported from JS becomes cssFileName next to the JS bundle.
+function scssPostcss({ cssFileName, loadPaths = [], postcssPlugins = [] }) {
+  const extracted = new Map();
+  return {
+    name: "scss-postcss",
+    async transform(code, id) {
+      if (!id.endsWith(".scss")) {
+        return null;
+      }
+      const compiled = compileString(code, {
+        url: new URL(`file://${id}`),
+        importers: [new NodePackageImporter()],
+        loadPaths,
+        sourceMap: true
+      });
+      const result = await postcss(postcssPlugins).process(compiled.css, {
+        from: id,
+        to: cssFileName,
+        map: { prev: compiled.sourceMap, annotation: true }
+      });
+      extracted.set(id, { css: result.css, map: result.map?.toString() });
+      return { code: "", map: { mappings: "" } };
+    },
+    generateBundle(_options, bundle) {
+      for (const [fileName, asset] of Object.entries(bundle)) {
+        if (asset.type === "chunk" && asset.facadeModuleId && extracted.has(asset.facadeModuleId)) {
+          const { css, map } = extracted.get(asset.facadeModuleId);
+          delete bundle[fileName];
+          this.emitFile({ type: "asset", fileName, source: css });
+          if (map) {
+            this.emitFile({ type: "asset", fileName: `${fileName}.map`, source: map });
+          }
+          extracted.delete(asset.facadeModuleId);
+        }
+      }
+      for (const { css, map } of extracted.values()) {
+        this.emitFile({ type: "asset", fileName: cssFileName, source: css });
+        if (map) {
+          this.emitFile({ type: "asset", fileName: `${cssFileName}.map`, source: map });
+        }
+      }
+    }
+  };
+}
+
 const config = [
   {
     input: "src/assets/scss/base.scss",
@@ -49,19 +97,10 @@ const config = [
           defaults: "vorsatzpapier"
         }
       }),
-      postcss({
-        extract: true,
-        sourceMap: true,
-        use: [
-          [
-            "sass",
-            {
-              pkgImporter: new NodePackageImporter(),
-              includePaths: [path.resolve("node_modules")]
-            }
-          ]
-        ],
-        plugins: [
+      scssPostcss({
+        cssFileName: `${artifactName}-vorsatzpapier.css`,
+        loadPaths: [path.resolve("node_modules")],
+        postcssPlugins: [
           url([
             {
               url: "inline",
@@ -114,18 +153,9 @@ const config = [
         }
       }),
       alias(aliasConfig),
-      postcss({
-        extract: true,
-        sourceMap: true,
-        use: [
-          [
-            "sass",
-            {
-              pkgImporter: new NodePackageImporter()
-            }
-          ]
-        ],
-        plugins: [
+      scssPostcss({
+        cssFileName: `${artifactName}-christianmahnke.css`,
+        postcssPlugins: [
           url([
             {
               url: "inline",
@@ -180,18 +210,9 @@ const config = [
     plugins: [
       alias(aliasConfig),
       json({ preferConst: true }),
-      postcss({
-        extract: `${artifactName}.css`,
-        sourceMap: true,
-        use: [
-          [
-            "sass",
-            {
-              pkgImporter: new NodePackageImporter()
-            }
-          ]
-        ],
-        plugins: [
+      scssPostcss({
+        cssFileName: `${artifactName}.css`,
+        postcssPlugins: [
           url([
             {
               url: "inline",
