@@ -1,5 +1,4 @@
 import typescript from "@rollup/plugin-typescript";
-import { dts } from "rollup-plugin-dts";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import commonjs from "@rollup/plugin-commonjs";
 import alias from "@rollup/plugin-alias";
@@ -35,28 +34,6 @@ const aliasConfig = {
 };
 
 const config = [
-  {
-    input: "src/CuttingTable.ts",
-    output: [
-      {
-        file: `dist/index.d.ts`,
-        format: "es"
-      }
-    ],
-    plugins: [
-      postcss({
-        use: [
-          [
-            "sass",
-            {
-              pkgImporter: new NodePackageImporter()
-            }
-          ]
-        ]
-      }),
-      dts()
-    ]
-  },
   {
     input: "src/assets/scss/base.scss",
     output: [

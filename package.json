@@ -4,7 +4,7 @@
   "type": "module",
   "description": "A IIIF pattern generator",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.22.0"
   },
   "license": "BSD-3-Clause-Attribution",
   "exports": {
@@ -40,7 +40,8 @@
     "stylelint": "npx stylelint '**/*.scss'",
     "format": "npx prettier . --check",
     "tsc": "npx tsc",
-    "build": "npm run clean && npm run svgo && npx rollup --config",
+    "build": "npm run clean && npm run svgo && npx rollup --config && npm run dts",
+    "dts": "dts-bundle-generator --no-check -o dist/index.d.ts src/dts-entry.ts",
     "clean": "npx rimraf ./dist ./public ./src/assets/images/* ./src/assets/fonts/*",
     "svgo": "npx svgo -f ./images -o ./src/assets/images",
     "knip": "npx knip",
@@ -63,15 +64,16 @@
     "@fontsource-variable/league-spartan": "^5.3.0",
     "@fontsource-variable/raleway": "^5.3.0",
     "@playwright/test": "^1.65.1",
-    "@rollup/plugin-alias": "^6.0.1",
-    "@rollup/plugin-commonjs": "^29.0.3",
-    "@rollup/plugin-json": "^6.1.0",
-    "@rollup/plugin-node-resolve": "^16.0.3",
-    "@rollup/plugin-replace": "^6.0.3",
-    "@rollup/plugin-typescript": "^12.3.1",
+    "@rollup/plugin-alias": "^6.1.0",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@rollup/plugin-json": "^6.2.0",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@rollup/plugin-typescript": "^12.4.0",
     "@types/node": "^26.6.11",
     "better-docs": "^2.7.3",
     "browserslist-to-esbuild": "^2.1.1",
+    "dts-bundle-generator": "^10.0.0",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "jsdoc": "^4.0.5",
@@ -81,9 +83,8 @@
     "postcss-url": "^10.1.4",
     "prettier": "^3.10.1",
     "rimraf": "^6.1.4",
-    "rollup": "^4.68.9",
+    "rollup": "^5.2.1",
     "rollup-plugin-copy": "^3.5.0",
-    "rollup-plugin-dts": "^6.5.1",
     "rollup-plugin-postcss": "^4.0.2",
     "sass": "^1.108.2",
     "stylelint": "^18.0.0",
@@ -96,7 +97,7 @@
     "vite": "^8.4.0",
     "vite-plugin-checker": "^1.1.0",
     "vite-plugin-static-copy": "^4.1.1",
-    "vite-plugin-stylelint": "^6.4.0",
+    "vite-plugin-stylelint": "^7.0.1",
     "vite-plugin-svgo": "^3.0.2"
   }
 }
